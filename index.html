@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="小一默書樂園" />
+  <meta name="theme-color" content="#FFF9EC" />
+  <title>小一中文默書樂園｜部件拼字・筆順・粵普朗讀</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- HanziWriter 繁體中文筆順動畫與手寫測驗庫（支援離線自動切換米字格描紅） -->
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="topbar">
+      <div class="brand" id="btn-home" role="button" tabindex="0" aria-label="回到主頁">
+        <span class="brand-logo">🐣</span>
+        <div>
+          <div class="brand-title">中文默書樂園</div>
+          <div class="brand-sub">看圖・聽聲・寫筆順・拼部件</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="pill pill-player" id="btn-edit-player" title="更換小朋友名字">
+          <span id="player-avatar">🐼</span>
+          <span id="player-name-display">小樂</span>
+        </button>
+
+        <div class="pill pill-score" title="目前積分">
+          <span>⭐</span>
+          <span id="total-score-display">0</span>
+          <span class="score-unit">分</span>
+        </div>
+
+        <button class="btn-icon-nav" id="btn-leaderboard" aria-label="龍虎榜">
+          <span>🏆</span>
+          <span class="nav-label">龍虎榜</span>
+        </button>
+
+        <button class="btn-icon-nav btn-parent" id="btn-parent-mode" aria-label="家長輸入詞語">
+          <span>📝</span>
+          <span class="nav-label">輸入詞語</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主畫面：選擇主題或快速開始 -->
+    <main id="view-home" class="view active">
+      <section class="hero-banner">
+        <div class="hero-text">
+          <h1>今天想溫習哪一課默書？</h1>
+          <p>先看圖畫聽廣東話和普通話，再跟著寫筆順，最後玩部件拼字拿星星！</p>
+        </div>
+        <button class="btn-big-cta" id="btn-quick-custom">
+          <span>➕</span>
+          <span>家長／老師輸入新詞語</span>
+        </button>
+      </section>
+
+      <section class="section-block">
+        <div class="section-header">
+          <h2>📚 默書詞語本</h2>
+          <span class="badge-tip">點一下卡片就開始！</span>
+        </div>
+        <div id="decks-grid" class="decks-grid"></div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-header">
+          <h2>🎖️ 我的學習小徽章</h2>
+        </div>
+        <div id="badges-row" class="badges-row"></div>
+      </section>
+    </main>
+
+    <!-- 溫習卡畫面：看圖、聽粵普、讀解釋例句、學筆順 -->
+    <main id="view-study" class="view">
+      <div class="sub-nav">
+        <button class="btn-back" id="btn-study-back">⬅️ 選其他課</button>
+        <div class="progress-pill">
+          溫習詞語 <span id="study-progress">1 / 5</span>
+        </div>
+        <div class="speed-toggle">
+          <button class="btn-speed active" id="btn-speed-slow" data-rate="0.72">🐢 慢速朗讀</button>
+          <button class="btn-speed" id="btn-speed-normal" data-rate="1.0">🐇 正常語速</button>
+        </div>
+      </div>
+
+      <div class="study-layout">
+        <!-- 左欄（iPad 並排 / 手機上方）：圖畫、詞語、粵普朗讀、解釋與例句 -->
+        <section class="card study-info-card">
+          <div class="study-top-row">
+            <div id="study-illustration" class="illustration-box"></div>
+            <div class="study-word-panel">
+              <div id="study-word-title" class="big-word">陽光</div>
+              <div class="tts-buttons">
+                <button class="btn-tts btn-cantonese" id="btn-speak-yue">
+                  <span>🔊</span> 廣東話
+                </button>
+                <button class="btn-tts btn-mandarin" id="btn-speak-cmn">
+                  <span>🔊</span> 普通話
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="meaning-box">
+            <div class="box-label">💡 詞語意思</div>
+            <p id="study-meaning" class="meaning-text"></p>
+          </div>
+
+          <div class="example-box">
+            <div class="example-header">
+              <span class="box-label">💬 跟著唸例句</span>
+              <div class="example-tts-mini">
+                <button class="btn-mini-tts" id="btn-ex-yue" title="廣東話讀例句">粵 🔊</button>
+                <button class="btn-mini-tts" id="btn-ex-cmn" title="普通話讀例句">普 🔊</button>
+              </div>
+            </div>
+            <p id="study-example" class="example-text"></p>
+          </div>
+        </section>
+
+        <!-- 右欄（iPad 並排 / 手機下方）：筆順動畫與米字格描紅 -->
+        <section class="card study-stroke-card">
+          <div class="stroke-header">
+            <div class="box-label">✏️ 筆順動畫與手寫練習</div>
+            <div id="stroke-char-tabs" class="char-tabs"></div>
+          </div>
+
+          <div class="stroke-stage-wrap">
+            <div class="mizige-board" id="mizige-board">
+              <div class="mizige-grid-lines" aria-hidden="true"></div>
+              <div id="hanzi-target" class="hanzi-target"></div>
+              <canvas id="fallback-canvas" class="fallback-canvas" width="240" height="240"></canvas>
+            </div>
+            <div id="stroke-status" class="stroke-status">點「看筆順」或直接用手指在格子裡寫字！</div>
+          </div>
+
+          <div class="stroke-controls">
+            <button class="btn-stroke btn-animate" id="btn-animate-stroke">▶️ 看筆順</button>
+            <button class="btn-stroke btn-quiz" id="btn-quiz-stroke">✍️ 筆順挑戰 (+5分)</button>
+            <button class="btn-stroke btn-free" id="btn-free-draw">🖌️ 自由描紅</button>
+            <button class="btn-stroke btn-clear" id="btn-clear-draw">🧹 清除</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="study-footer">
+        <button class="btn-nav-word" id="btn-prev-word">⬅️ 上一個詞語</button>
+        <button class="btn-primary-action" id="btn-go-game">學會了！玩部件拼字遊戲 🧩</button>
+        <button class="btn-nav-word" id="btn-next-word">下一個詞語 ➡️</button>
+      </div>
+    </main>
+
+    <!-- 部件配對遊戲畫面 -->
+    <main id="view-game" class="view">
+      <div class="sub-nav">
+        <button class="btn-back" id="btn-game-back">⬅️ 回溫習卡</button>
+        <div class="progress-pill">
+          拼字關卡 <span id="game-progress">1 / 5</span>
+        </div>
+        <div class="combo-pill" id="combo-pill">🔥 連擊 x1</div>
+      </div>
+
+      <div class="game-container card">
+        <div class="game-prompt-row">
+          <div class="game-mini-illus" id="game-illustration"></div>
+          <div class="game-prompt-text">
+            <div class="game-title-row">
+              <h2>請選出正確部件，拼出這個詞語！</h2>
+              <button class="btn-mini-tts" id="btn-game-speak-yue">廣東話 🔊</button>
+              <button class="btn-mini-tts" id="btn-game-speak-cmn">普通話 🔊</button>
+            </div>
+            <p id="game-meaning-hint" class="game-hint-meaning"></p>
+          </div>
+          <button class="btn-peek" id="btn-toggle-peek">👀 偷看字形</button>
+        </div>
+
+        <!-- 目標字框區（依每個字的結構顯示左右／上下／包圍格子） -->
+        <div id="target-word-slots" class="target-word-slots"></div>
+
+        <div id="game-feedback" class="game-feedback">點下面方塊，放進發光的格子裡！</div>
+
+        <!-- 下方部品選擇區 -->
+        <div id="parts-tray" class="parts-tray"></div>
+      </div>
+    </main>
+
+    <!-- 龍虎榜畫面 -->
+    <main id="view-leaderboard" class="view">
+      <div class="sub-nav">
+        <button class="btn-back" id="btn-lb-back">⬅️ 回主頁</button>
+        <h2>🏆 小小識字龍虎榜</h2>
+        <div></div>
+      </div>
+
+      <div class="card lb-card">
+        <div class="lb-my-summary">
+          <div>
+            <div class="lb-summary-label">目前挑戰者</div>
+            <div class="lb-summary-name"><span id="lb-my-avatar">🐼</span> <span id="lb-my-name">小樂</span></div>
+          </div>
+          <div class="lb-summary-stats">
+            <div class="stat-chip">⭐ <strong id="lb-my-score">0</strong> 分</div>
+            <div class="stat-chip">🧩 <strong id="lb-my-solved">0</strong> 詞過關</div>
+          </div>
+        </div>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </div>
+    </main>
+
+    <!-- 家長／老師輸入詞語畫面 -->
+    <main id="view-parent" class="view">
+      <div class="sub-nav">
+        <button class="btn-back" id="btn-parent-back">⬅️ 回學生畫面</button>
+        <h2>📝 家長／老師出題區</h2>
+        <div></div>
+      </div>
+
+      <div class="parent-layout">
+        <section class="card parent-input-card">
+          <h3>1. 輸入今次默書詞語</h3>
+          <p class="parent-desc">輸入後，程式會<strong>即時自動拆開漢字部件</strong>，並配上圖畫、解釋、例句與筆順。</p>
+
+          <label class="field-label" for="deck-title-input">詞語本名稱</label>
+          <input id="deck-title-input" class="text-input" type="text" value="今日默書練習" maxlength="20" />
+
+          <label class="field-label" for="words-textarea">輸入詞語（詞語之間用逗號、頓號或換行隔開，例如：實際、距離）</label>
+          <textarea id="words-textarea" class="words-textarea" rows="4" placeholder="例如：陽光, 花朵, 蝴蝶, 開心, 學校"></textarea>
+
+          <div class="parent-quick-chips">
+            <span>一鍵填入範例：</span>
+            <button type="button" class="chip-btn" data-sample="春天, 陽光, 花朵, 小貓">春天動物</button>
+            <button type="button" class="chip-btn" data-sample="學校, 老師, 朋友, 寫字, 快樂">校園生活</button>
+            <button type="button" class="chip-btn" data-sample="蘋果, 西瓜, 蛋糕, 喜歡, 分享">美味分享</button>
+          </div>
+
+          <details class="ai-optional-box">
+            <summary>✨ 進階設定：填入 Gemini API Key（選填，為全新詞語自動生成更豐富解釋與例句）</summary>
+            <p class="ai-note">不填寫也可離線使用內建 200+ 繁體拆字庫與自動圖卡；填寫後只儲存在本機瀏覽器中。</p>
+            <input id="gemini-key-input" class="text-input" type="password" placeholder="貼上 Gemini API Key（選填）" />
+          </details>
+
+          <div class="parent-actions">
+            <button class="btn-primary-action" id="btn-save-and-play">儲存並立刻給小朋友溫習 🚀</button>
+          </div>
+        </section>
+
+        <section class="card parent-preview-card">
+          <h3>2. 即時部件拆解預覽</h3>
+          <p class="parent-desc">系統會將輸入的每個字即時拆為以下部件，給小朋友配對：</p>
+          <div id="live-decompose-preview" class="decompose-preview-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 關卡完成結算彈窗 -->
+    <div id="modal-celebrate" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card celebrate-card">
+        <div class="celebrate-icon">🎉</div>
+        <h2>太棒了！全部過關！</h2>
+        <p id="celebrate-summary">你完成了 5 個詞語的部件拼字！</p>
+        <div class="celebrate-points">+<span id="celebrate-earned">50</span> 分 ⭐</div>
+        <div class="modal-actions">
+          <button class="btn-back" id="btn-celebrate-lb">🏆 看龍虎榜</button>
+          <button class="btn-primary-action" id="btn-celebrate-home">回到首頁 🏠</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 更換小朋友名稱與頭像彈窗 -->
+    <div id="modal-player" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h3>選擇你的名字和動物頭像</h3>
+        <div class="avatar-picker" id="avatar-picker">
+          <button type="button" class="avatar-opt active" data-av="🐼">🐼</button>
+          <button type="button" class="avatar-opt" data-av="🐰">🐰</button>
+          <button type="button" class="avatar-opt" data-av="🦁">🦁</button>
+          <button type="button" class="avatar-opt" data-av="🦊">🦊</button>
+          <button type="button" class="avatar-opt" data-av="🐶">🐶</button>
+          <button type="button" class="avatar-opt" data-av="🦄">🦄</button>
+        </div>
+        <input id="input-player-name" class="text-input" type="text" maxlength="10" placeholder="輸入小朋友名字（例如：小樂）" />
+        <div class="modal-actions">
+          <button class="btn-back" id="btn-player-cancel">取消</button>
+          <button class="btn-primary-action" id="btn-player-save">確定 ✨</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 家長鎖小問題彈窗 -->
+    <div id="modal-gate" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h3>🔒 家長／老師小確認</h3>
+        <p class="gate-desc">請回答這題簡單數學，就可以進入出題區囉：</p>
+        <div id="gate-question" class="gate-question">3 × 4 = ?</div>
+        <input id="gate-answer" class="text-input gate-input" type="number" inputmode="numeric" placeholder="輸入答案" />
+        <div id="gate-error" class="gate-error"></div>
+        <div class="modal-actions">
+          <button class="btn-back" id="btn-gate-cancel">返回</button>
+          <button class="btn-primary-action" id="btn-gate-confirm">進入出題區</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="ids-data.js"></script>
+  <script src="words-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
